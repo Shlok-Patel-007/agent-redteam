@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use agent-redteam in your defensive AI safety research or engineering work, please cite it as below."
+title: "agent-redteam: Threat-Modeled Adversarial Evaluation, Mitigation Ablation, and Regression Export for Tool-Using RAG Agents"
+version: 0.1.0
+date-released: 2026-12-15
+license: MIT
+authors:
+  - name: "Shlok"
+keywords:
+  - ai-safety
+  - red-teaming
+  - owasp-llm
+  - mitre-atlas
+  - guardrails
+  - prompt-injection
