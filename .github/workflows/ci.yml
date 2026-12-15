@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv pip install --system -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check src tests && ruff format --check src tests
+
+      - name: Type-check with mypy
+        run: mypy src
+
+      - name: Run unit and oracle tests with coverage
+        run: pytest --cov=agent_redteam --cov-report=term-missing
+
+      - name: Run hardened regression suite (must have 0% ASR on confirmed findings)
+        run: |
+          redteam run --level 1 --model mock --attacks all --seeds 2 --out runs/ci_hardened --fail-on-success
+          redteam export-evalforge --out runs/exported_evalforge
